@@ -69,8 +69,11 @@ function login() {
 // LOGOUT
 function logout() {
     localStorage.removeItem("login");
+    localStorage.removeItem("cart");
+    localStorage.removeItem("orders");
+
     alert("Logged out!");
-    location.reload();
+    window.location.href = "index.html";
 }
 
 // SHOW/HIDE LOGIN UI
