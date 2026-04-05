@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">PhoneStore</a>
+
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+            <li class="nav-item"><a href="cart.html" class="nav-link">Cart</a></li>
+            <li class="nav-item"><a href="profile.html" class="nav-link">Profile</a></li>
+            <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>
+
+            <li class="nav-item">
+                <a id="loginLink" href="login.html" class="nav-link">Login</a>
+            </li>
+
+            <li class="nav-item">
+                <a id="registerLink" href="register.html" class="nav-link">Register</a>
+            </li>
+
+            <li class="nav-item">
+                <a id="logoutLink" href="#" onclick="logout()" class="nav-link text-danger">Logout</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <!-- BACK BUTTON -->
+    <a href="index.html" class="btn btn-secondary mb-3">← Back to Home</a>
+
+    <h2>User Profile</h2>
+
+    <div class="card p-4 mt-3">
+        <h4 id="username"></h4>
+    </div>
+
+    <div class="card p-4 mt-3">
+        <h4>Order History</h4>
+        <div id="orderHistory"></div>
+    </div>
+
+</div>
+
+<script>
+/* 🔒 CHECK LOGIN */
+if (localStorage.getItem("login") !== "true") {
+    alert("Please login first!");
+    window.location.href = "login.html";
+}
+
+/* 👤 SHOW USER INFO */
+let user = JSON.parse(localStorage.getItem("user"));
+if (user) {
+    document.getElementById("username").innerHTML = "Username: " + user.username;
+}
+
+/* 🔐 LOGOUT */
+function logout() {
+    localStorage.removeItem("login");
+    alert("Logged out!");
+    window.location.href = "index.html";
+}
+
+/* 🎯 SHOW/HIDE BUTTON + ORDER HISTORY */
+document.addEventListener("DOMContentLoaded", function () {
+    let isLogin = localStorage.getItem("login");
+
+    let loginBtn = document.getElementById("loginLink");
+    let registerBtn = document.getElementById("registerLink");
+    let logoutBtn = document.getElementById("logoutLink");
+
+    if (loginBtn) loginBtn.style.display = "none";
+    if (registerBtn) registerBtn.style.display = "none";
+    if (logoutBtn) logoutBtn.style.display = "none";
+
+    if (isLogin === "true") {
+        if (logoutBtn) logoutBtn.style.display = "block";
+    } else {
+        if (loginBtn) loginBtn.style.display = "block";
+        if (registerBtn) registerBtn.style.display = "block";
+    }
+
+    // 📦 HIỂN THỊ LỊCH SỬ ĐƠN HÀNG
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    let container = document.getElementById("orderHistory");
+
+    if (!container) return;
+
+    if (orders.length === 0) {
+        container.innerHTML = "<p>No orders yet.</p>";
+        return;
+    }
+
+    let html = "";
+
+    orders.forEach(order => {
+        html += `
+        <div class="card mb-3">
+            <div class="card-header">
+                Order #${order.id} - ${order.date} - Total: $${order.total}
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    ${order.items.map(item => `
+                        <li class="list-group-item">
+                            ${item.name} - $${item.price}
+                        </li>
+                    `).join("")}
+                </ul>
+            </div>
+        </div>
+        `;
+    });
+
+    container.innerHTML = html;
+});
+</script>
+
+</body>
+</html>
